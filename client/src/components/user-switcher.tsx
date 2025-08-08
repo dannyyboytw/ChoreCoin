@@ -1,27 +1,16 @@
 import { Button } from "@/components/ui/button";
-import { Home, User, Users } from "lucide-react";
-
-interface User {
-  id: string;
-  name: string;
-  role: 'parent' | 'kid';
-}
+import { Home, User as UserIcon, Users } from "lucide-react";
+import type { User } from "@shared/schema";
 
 interface UserSwitcherProps {
   currentUser: User | null;
   currentView: 'parent' | 'kid';
+  users: User[];
   onViewChange: (view: 'parent' | 'kid') => void;
   onUserChange: (user: User) => void;
 }
 
-const sampleUsers: User[] = [
-  { id: 'parent-1', name: 'Sarah Johnson', role: 'parent' },
-  { id: 'kid-1', name: 'Alex', role: 'kid' },
-  { id: 'kid-2', name: 'Emma', role: 'kid' },
-  { id: 'kid-3', name: 'Jake', role: 'kid' },
-];
-
-export default function UserSwitcher({ currentUser, currentView, onViewChange, onUserChange }: UserSwitcherProps) {
+export default function UserSwitcher({ currentUser, currentView, users, onViewChange, onUserChange }: UserSwitcherProps) {
   return (
     <header className="bg-white shadow-sm border-b-2 border-coral/10" data-testid="header-navigation">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -49,7 +38,7 @@ export default function UserSwitcher({ currentUser, currentView, onViewChange, o
                 }`}
                 data-testid="button-parent-view"
               >
-                <User className="mr-2 w-4 h-4" />
+                <UserIcon className="mr-2 w-4 h-4" />
                 Parent View
               </Button>
               <Button
@@ -73,13 +62,13 @@ export default function UserSwitcher({ currentUser, currentView, onViewChange, o
               <select 
                 value={currentUser?.id || ''} 
                 onChange={(e) => {
-                  const user = sampleUsers.find(u => u.id === e.target.value);
+                  const user = users.find(u => u.id === e.target.value);
                   if (user) onUserChange(user);
                 }}
                 className="text-sm font-semibold text-friendlydark bg-transparent border-none focus:outline-none cursor-pointer"
                 data-testid="select-current-user"
               >
-                {sampleUsers.map(user => (
+                {users.map(user => (
                   <option key={user.id} value={user.id}>
                     {user.name}
                   </option>

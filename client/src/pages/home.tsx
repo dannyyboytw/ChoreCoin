@@ -1,36 +1,42 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import UserSwitcher from "@/components/user-switcher";
 import ParentDashboard from "@/components/parent-dashboard";
 import KidDashboard from "@/components/kid-dashboard";
 import JobCreationModal from "@/components/job-creation-modal";
-
-interface User {
-  id: string;
-  name: string;
-  role: 'parent' | 'kid';
-}
-
-const initialUsers: User[] = [
-  { id: 'parent-1', name: 'Sarah Johnson', role: 'parent' },
-  { id: 'kid-1', name: 'Alex', role: 'kid' },
-  { id: 'kid-2', name: 'Emma', role: 'kid' },
-  { id: 'kid-3', name: 'Jake', role: 'kid' },
-];
+import type { User } from "@shared/schema";
 
 export default function Home() {
-  const [currentUser, setCurrentUser] = useState<User>(initialUsers[0]);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [currentView, setCurrentView] = useState<'parent' | 'kid'>('parent');
   const [isJobModalOpen, setIsJobModalOpen] = useState(false);
+
+  // Fetch users from the API
+  const { data: users = [], isLoading } = useQuery<User[]>({
+    queryKey: ['/api/users'],
+  });
+
+  // Set initial user when users are loaded
+  useEffect(() => {
+    if (users.length > 0 && !currentUser) {
+      const parentUser = users.find(u => u.role === 'parent');
+      if (parentUser) {
+        setCurrentUser(parentUser);
+      } else if (users.length > 0) {
+        setCurrentUser(users[0]);
+      }
+    }
+  }, [users, currentUser]);
 
   const handleViewChange = (view: 'parent' | 'kid') => {
     setCurrentView(view);
     
     // Auto-switch to appropriate user based on view
-    if (view === 'parent' && currentUser.role === 'kid') {
-      const parentUser = initialUsers.find(u => u.role === 'parent');
+    if (view === 'parent' && currentUser?.role === 'kid') {
+      const parentUser = users.find(u => u.role === 'parent');
       if (parentUser) setCurrentUser(parentUser);
-    } else if (view === 'kid' && currentUser.role === 'parent') {
-      const kidUser = initialUsers.find(u => u.role === 'kid');
+    } else if (view === 'kid' && currentUser?.role === 'parent') {
+      const kidUser = users.find(u => u.role === 'kid');
       if (kidUser) setCurrentUser(kidUser);
     }
   };
@@ -40,11 +46,21 @@ export default function Home() {
     setCurrentView(user.role);
   };
 
+  // Show loading state while fetching users
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-softwhite flex items-center justify-center">
+        <div className="text-friendlydark">Loading...</div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-softwhite" data-testid="page-home">
       <UserSwitcher 
         currentUser={currentUser}
         currentView={currentView}
+        users={users}
         onViewChange={handleViewChange}
         onUserChange={handleUserChange}
       />
@@ -53,7 +69,7 @@ export default function Home() {
         {currentView === 'parent' ? (
           <ParentDashboard onCreateJob={() => setIsJobModalOpen(true)} />
         ) : (
-          <KidDashboard currentUserId={currentUser.id} />
+          currentUser && <KidDashboard currentUserId={currentUser.id} />
         )}
       </main>
 
