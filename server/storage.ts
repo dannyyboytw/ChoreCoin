@@ -8,6 +8,8 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUsersByRole(role: "parent" | "kid"): Promise<User[]>;
   createUser(user: InsertUser): Promise<User>;
+  updateUser(id: string, updates: Partial<InsertUser>): Promise<User | undefined>;
+  deleteUser(id: string): Promise<boolean>;
   updateUserBalance(id: string, balance: string): Promise<User | undefined>;
   
   // Job methods
@@ -180,6 +182,20 @@ export class MemStorage implements IStorage {
     return user;
   }
 
+  async updateUser(id: string, updates: Partial<InsertUser>): Promise<User | undefined> {
+    const user = this.users.get(id);
+    if (user) {
+      const updatedUser = { ...user, ...updates };
+      this.users.set(id, updatedUser);
+      return updatedUser;
+    }
+    return undefined;
+  }
+
+  async deleteUser(id: string): Promise<boolean> {
+    return this.users.delete(id);
+  }
+
   async updateUserBalance(id: string, balance: string): Promise<User | undefined> {
     const user = this.users.get(id);
     if (user) {
@@ -272,6 +288,22 @@ export class DatabaseStorage implements IStorage {
       .values(insertUser)
       .returning();
     return user;
+  }
+
+  async updateUser(id: string, updates: Partial<InsertUser>): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set(updates)
+      .where(eq(users.id, id))
+      .returning();
+    return user || undefined;
+  }
+
+  async deleteUser(id: string): Promise<boolean> {
+    const result = await db
+      .delete(users)
+      .where(eq(users.id, id));
+    return (result.rowCount || 0) > 0;
   }
 
   async updateUserBalance(id: string, balance: string): Promise<User | undefined> {

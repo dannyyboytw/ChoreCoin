@@ -1,10 +1,13 @@
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, TrendingUp, CheckCircle, Users, DollarSign, Eye, Edit } from "lucide-react";
+import { Plus, TrendingUp, CheckCircle, Users, DollarSign, Eye, Edit, Trash2, UserPlus } from "lucide-react";
+import KidManagementModal from "@/components/kid-management-modal";
+import DeleteKidDialog from "@/components/delete-kid-dialog";
 import type { User, Job } from "@shared/schema";
 
 interface ParentDashboardProps {
@@ -14,6 +17,10 @@ interface ParentDashboardProps {
 export default function ParentDashboard({ onCreateJob }: ParentDashboardProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [isKidModalOpen, setIsKidModalOpen] = useState(false);
+  const [editingKid, setEditingKid] = useState<User | undefined>(undefined);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [deletingKid, setDeletingKid] = useState<User | null>(null);
 
   const { data: kids = [], isLoading: kidsLoading } = useQuery<User[]>({
     queryKey: ['/api/users'],
@@ -90,6 +97,32 @@ export default function ParentDashboard({ onCreateJob }: ParentDashboardProps) {
       default:
         return <Badge variant="outline">{status}</Badge>;
     }
+  };
+
+  // Kid management functions
+  const handleAddKid = () => {
+    setEditingKid(undefined);
+    setIsKidModalOpen(true);
+  };
+
+  const handleEditKid = (kid: User) => {
+    setEditingKid(kid);
+    setIsKidModalOpen(true);
+  };
+
+  const handleDeleteKid = (kid: User) => {
+    setDeletingKid(kid);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const closeKidModal = () => {
+    setIsKidModalOpen(false);
+    setEditingKid(undefined);
+  };
+
+  const closeDeleteDialog = () => {
+    setIsDeleteDialogOpen(false);
+    setDeletingKid(null);
   };
 
   // Calculate stats
@@ -198,7 +231,17 @@ export default function ParentDashboard({ onCreateJob }: ParentDashboardProps) {
       {/* Family Members */}
       <Card className="rounded-2xl shadow-sm border border-gray-100">
         <CardContent className="p-6">
-          <h3 className="text-xl font-bold text-friendlydark mb-6">Family Members</h3>
+          <div className="flex justify-between items-center mb-6">
+            <h3 className="text-xl font-bold text-friendlydark">Family Members</h3>
+            <Button 
+              onClick={handleAddKid}
+              className="bg-mint hover:bg-mint/90 text-white font-semibold py-2 px-4 rounded-xl transition-all duration-200 hover:scale-105"
+              data-testid="button-add-kid"
+            >
+              <UserPlus className="mr-2 w-4 h-4" />
+              Add Kid
+            </Button>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {kids.map((kid, index) => {
               const kidJobs = jobs.filter(job => job.assignedTo === kid.id && (job.status === 'claimed' || job.status === 'completed'));
@@ -212,7 +255,27 @@ export default function ParentDashboard({ onCreateJob }: ParentDashboardProps) {
               const bgColors = ['bg-coral', 'bg-mint', 'bg-sunny'];
               
               return (
-                <div key={kid.id} className={`bg-gradient-to-br ${gradients[index % 3]} rounded-xl p-4`} data-testid={`card-kid-${kid.id}`}>
+                <div key={kid.id} className={`bg-gradient-to-br ${gradients[index % 3]} rounded-xl p-4 relative`} data-testid={`card-kid-${kid.id}`}>
+                  <div className="absolute top-2 right-2 flex space-x-1">
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => handleEditKid(kid)}
+                      className="p-1 h-auto text-gray-500 hover:text-friendlydark hover:bg-white/50"
+                      data-testid={`button-edit-kid-${kid.id}`}
+                    >
+                      <Edit className="w-4 h-4" />
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => handleDeleteKid(kid)}
+                      className="p-1 h-auto text-gray-500 hover:text-red-600 hover:bg-white/50"
+                      data-testid={`button-delete-kid-${kid.id}`}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
                   <div className="flex items-center space-x-3 mb-4">
                     <div className={`w-12 h-12 ${rings[index % 3]} border-2 rounded-full flex items-center justify-center bg-white`}>
                       <span className="text-lg">👤</span>
@@ -325,6 +388,20 @@ export default function ParentDashboard({ onCreateJob }: ParentDashboardProps) {
           </div>
         </CardContent>
       </Card>
+
+      {/* Kid Management Modal */}
+      <KidManagementModal 
+        isOpen={isKidModalOpen}
+        onClose={closeKidModal}
+        kid={editingKid}
+      />
+
+      {/* Delete Kid Dialog */}
+      <DeleteKidDialog 
+        isOpen={isDeleteDialogOpen}
+        onClose={closeDeleteDialog}
+        kid={deletingKid}
+      />
     </div>
   );
 }
