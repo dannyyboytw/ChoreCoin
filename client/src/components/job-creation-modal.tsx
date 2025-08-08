@@ -40,7 +40,7 @@ export default function JobCreationModal({ isOpen, onClose }: JobCreationModalPr
       const response = await apiRequest('POST', '/api/jobs', {
         ...data,
         payment: data.payment,
-        deadline: new Date(data.deadline).toISOString(),
+        deadline: new Date(data.deadline),
         createdBy: 'parent-1' // TODO: Get from current user context
       });
       return response.json();
