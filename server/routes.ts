@@ -62,7 +62,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create new job
   app.post("/api/jobs", async (req, res) => {
     try {
-      const validatedData = insertJobSchema.parse(req.body);
+      // Transform deadline string to Date before validation
+      const jobData = {
+        ...req.body,
+        deadline: typeof req.body.deadline === 'string' ? new Date(req.body.deadline) : req.body.deadline
+      };
+      
+      const validatedData = insertJobSchema.parse(jobData);
       const job = await storage.createJob(validatedData);
       res.status(201).json(job);
     } catch (error) {
