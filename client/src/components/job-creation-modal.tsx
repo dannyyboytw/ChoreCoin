@@ -95,9 +95,10 @@ export default function JobCreationModal({ isOpen, onClose }: JobCreationModalPr
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="bg-white rounded-2xl p-6 w-full max-w-md" data-testid="modal-job-creation">
+      <DialogContent className="bg-white rounded-2xl p-6 w-full max-w-md" data-testid="modal-job-creation" aria-describedby="job-creation-description">
         <DialogHeader className="flex justify-between items-center mb-6">
           <DialogTitle className="text-xl font-bold text-friendlydark">Create New Job</DialogTitle>
+          <p id="job-creation-description" className="sr-only">Create a new household chore job with payment and deadline for family members to complete.</p>
           <Button 
             variant="ghost" 
             size="sm" 

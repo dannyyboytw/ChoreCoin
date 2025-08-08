@@ -223,7 +223,7 @@ export class MemStorage implements IStorage {
     if (job) {
       const updatedJob = { 
         ...job, 
-        status,
+        status: status as "available" | "claimed" | "completed" | "approved",
         assignedTo: assignedTo !== undefined ? assignedTo : job.assignedTo,
         completedAt: status === "completed" ? new Date() : job.completedAt,
       };
@@ -237,13 +237,13 @@ export class MemStorage implements IStorage {
     const job = this.jobs.get(id);
     if (job && job.status === "completed" && job.assignedTo) {
       // Update job status
-      const updatedJob = { ...job, status: "approved" };
+      const updatedJob = { ...job, status: "approved" as const };
       this.jobs.set(id, updatedJob);
 
       // Update user balance
       const user = this.users.get(job.assignedTo);
       if (user) {
-        const newBalance = (parseFloat(user.balance) + parseFloat(job.payment)).toFixed(2);
+        const newBalance = (parseFloat(user.balance || '0') + parseFloat(job.payment)).toFixed(2);
         await this.updateUserBalance(job.assignedTo, newBalance);
       }
 

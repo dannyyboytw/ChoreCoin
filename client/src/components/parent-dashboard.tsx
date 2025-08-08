@@ -291,7 +291,7 @@ export default function ParentDashboard({ onCreateJob }: ParentDashboardProps) {
                       <div className="text-right">
                         <p className="text-lg font-bold text-success" data-testid={`text-job-payment-${job.id}`}>${job.payment}</p>
                         <div data-testid={`badge-job-status-${job.id}`}>
-                          {getStatusBadge(job.status)}
+                          {getStatusBadge(job.status || 'available')}
                         </div>
                       </div>
                       <div className="flex space-x-2">

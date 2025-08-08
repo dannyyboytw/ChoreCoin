@@ -157,7 +157,7 @@ export default function KidDashboard({ currentUserId }: KidDashboardProps) {
                   <div className="w-24 bg-white/20 rounded-full h-2">
                     <div className="bg-white h-2 rounded-full" style={{ width: '75%' }}></div>
                   </div>
-                  <span className="text-sm">75% to Level {parseInt(currentUser.level) + 1}!</span>
+                  <span className="text-sm">75% to Level {parseInt(currentUser.level || '1') + 1}!</span>
                 </div>
               </div>
             </div>
