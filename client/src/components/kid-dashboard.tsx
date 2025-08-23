@@ -28,6 +28,10 @@ export default function KidDashboard({ currentUserId }: KidDashboardProps) {
     enabled: !!currentUserId,
   });
 
+  // Filter active jobs (claimed or waiting for approval) and completed jobs
+  const activeJobs = myJobs.filter(job => job.status === 'claimed' || job.status === 'completed');
+  const completedJobs = myJobs.filter(job => job.status === 'approved');
+
   const claimJobMutation = useMutation({
     mutationFn: async (jobId: string) => {
       const response = await apiRequest('PATCH', `/api/jobs/${jobId}/claim`, {
@@ -263,14 +267,14 @@ export default function KidDashboard({ currentUserId }: KidDashboardProps) {
           
           {myJobsLoading ? (
             <div className="text-center py-8">Loading your jobs...</div>
-          ) : myJobs.length === 0 ? (
+          ) : activeJobs.length === 0 ? (
             <div className="text-center py-8">
               <Target className="w-12 h-12 text-gray-400 mx-auto mb-2" />
               <p className="text-gray-500">No active jobs yet. Claim some jobs above to get started!</p>
             </div>
           ) : (
             <div className="space-y-4">
-              {myJobs.map((job) => (
+              {activeJobs.map((job) => (
                 <div 
                   key={job.id} 
                   className={`rounded-2xl p-4 border ${
@@ -315,6 +319,61 @@ export default function KidDashboard({ currentUserId }: KidDashboardProps) {
                         </Badge>
                       ) : null}
                     </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Completed Jobs */}
+      <Card className="rounded-2xl shadow-sm border border-gray-100">
+        <CardContent className="p-6">
+          <div className="flex justify-between items-center mb-6">
+            <h3 className="text-xl font-bold text-friendlydark">Completed Jobs 🏆</h3>
+            <Badge className="bg-success text-white" data-testid="badge-completed-count">
+              {completedJobs.length} Completed
+            </Badge>
+          </div>
+          
+          {myJobsLoading ? (
+            <div className="text-center py-8">Loading completed jobs...</div>
+          ) : completedJobs.length === 0 ? (
+            <div className="text-center py-8">
+              <CheckCircle className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+              <p className="text-gray-500">No completed jobs yet. Keep working to see your achievements here!</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {completedJobs.map((job) => (
+                <div 
+                  key={job.id}
+                  className="bg-gradient-to-br from-success/5 to-success/10 border border-success/20 rounded-2xl p-4"
+                  data-testid={`card-completed-job-${job.id}`}
+                >
+                  <div className="flex items-start space-x-3 mb-3">
+                    <div className="w-12 h-12 bg-success/20 rounded-xl flex items-center justify-center">
+                      <span className="text-lg">{getJobIcon(job.category)}</span>
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="font-bold text-friendlydark" data-testid={`text-completed-job-title-${job.id}`}>{job.title}</h4>
+                      <p className="text-sm text-gray-600" data-testid={`text-completed-job-description-${job.id}`}>{job.description}</p>
+                    </div>
+                    <div className="flex flex-col items-end">
+                      <p className="text-xl font-bold text-success" data-testid={`text-completed-job-payment-${job.id}`}>${job.payment}</p>
+                      <Badge className="bg-success/20 text-success text-xs px-2 py-1 rounded-full" data-testid={`badge-approved-${job.id}`}>
+                        ✅ Approved
+                      </Badge>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between text-sm text-gray-500">
+                    <span data-testid={`text-completed-job-deadline-${job.id}`}>
+                      🕒 Completed: {job.completedAt ? new Date(job.completedAt).toLocaleDateString() : 'Recently'}
+                    </span>
+                    <span className="text-success font-medium">
+                      🎉 Earned!
+                    </span>
                   </div>
                 </div>
               ))}
