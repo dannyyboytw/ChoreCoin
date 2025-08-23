@@ -59,6 +59,17 @@ export default function ParentDashboard({ onCreateJob, currentUser }: ParentDash
     return kid ? kid.name : 'Unknown';
   };
 
+  const getKidIcon = (kidName: string) => {
+    switch (kidName.toLowerCase()) {
+      case 'nathan':
+        return { emoji: '🥷', bgColor: 'bg-blue-500', borderColor: 'border-blue-200' };
+      case 'isaac':
+        return { emoji: '🥷', bgColor: 'bg-green-500', borderColor: 'border-green-200' };
+      default:
+        return { emoji: '👤', bgColor: 'bg-white', borderColor: '' };
+    }
+  };
+
   const getJobIcon = (category: string) => {
     switch (category) {
       case 'kitchen': return '🍽️';
@@ -274,6 +285,7 @@ export default function ParentDashboard({ onCreateJob, currentUser }: ParentDash
               const rings = ['border-coral/20', 'border-mint/20', 'border-sunny/20'];
               const colors = ['text-coral', 'text-mint', 'text-sunny'];
               const bgColors = ['bg-coral', 'bg-mint', 'bg-sunny'];
+              const kidIcon = getKidIcon(kid.name);
               
               return (
                 <div key={kid.id} className={`bg-gradient-to-br ${gradients[index % 3]} rounded-xl p-4 relative`} data-testid={`card-kid-${kid.id}`}>
@@ -298,8 +310,12 @@ export default function ParentDashboard({ onCreateJob, currentUser }: ParentDash
                     </Button>
                   </div>
                   <div className="flex items-center space-x-3 mb-4">
-                    <div className={`w-12 h-12 ${rings[index % 3]} border-2 rounded-full flex items-center justify-center bg-white`}>
-                      <span className="text-lg">👤</span>
+                    <div className={`w-12 h-12 border-2 rounded-full flex items-center justify-center ${
+                      kidIcon.bgColor === 'bg-white' 
+                        ? `${rings[index % 3]} bg-white` 
+                        : `${kidIcon.borderColor} ${kidIcon.bgColor}`
+                    }`}>
+                      <span className="text-lg">{kidIcon.emoji}</span>
                     </div>
                     <div>
                       <p className="font-semibold text-friendlydark" data-testid={`text-kid-name-${kid.id}`}>{kid.name}</p>
