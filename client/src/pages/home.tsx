@@ -22,8 +22,11 @@ export default function Home() {
       const parentUser = users.find(u => u.role === 'parent');
       if (parentUser) {
         setCurrentUser(parentUser);
+        setCurrentView('parent');
       } else if (users.length > 0) {
-        setCurrentUser(users[0]);
+        const firstUser = users[0];
+        setCurrentUser(firstUser);
+        setCurrentView(firstUser.role);
       }
     }
   }, [users, currentUser]);
