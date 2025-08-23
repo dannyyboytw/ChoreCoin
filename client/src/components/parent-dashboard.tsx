@@ -12,9 +12,10 @@ import type { User, Job } from "@shared/schema";
 
 interface ParentDashboardProps {
   onCreateJob: () => void;
+  currentUser: User | null;
 }
 
-export default function ParentDashboard({ onCreateJob }: ParentDashboardProps) {
+export default function ParentDashboard({ onCreateJob, currentUser }: ParentDashboardProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isKidModalOpen, setIsKidModalOpen] = useState(false);
@@ -142,7 +143,7 @@ export default function ParentDashboard({ onCreateJob }: ParentDashboardProps) {
         <CardContent className="p-6 text-white">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-2xl font-bold mb-2">Welcome back, Sarah! 👋</h2>
+              <h2 className="text-2xl font-bold mb-2">Welcome back, {currentUser?.name || 'Parent'}! 👋</h2>
               <p className="text-white/90">Your family has completed {completedJobs} chores this week</p>
             </div>
           </div>
