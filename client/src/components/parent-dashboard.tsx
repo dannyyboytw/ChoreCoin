@@ -126,10 +126,13 @@ export default function ParentDashboard({ onCreateJob, currentUser }: ParentDash
     setDeletingKid(null);
   };
 
+  // Filter users to only get kids
+  const kidsOnly = kids.filter(user => user.role === 'kid');
+
   // Calculate stats
   const activeJobs = jobs.filter(job => job.status === 'available' || job.status === 'claimed').length;
   const completedJobs = jobs.filter(job => job.status === 'approved').length;
-  const totalEarned = kids.reduce((total, kid) => total + parseFloat(kid.balance || '0'), 0);
+  const totalEarned = kidsOnly.reduce((total, kid) => total + parseFloat(kid.balance || '0'), 0);
   const pendingApproval = jobs.filter(job => job.status === 'completed');
 
   if (kidsLoading || jobsLoading) {
@@ -201,7 +204,7 @@ export default function ParentDashboard({ onCreateJob, currentUser }: ParentDash
                 <Users className="text-mint w-6 h-6" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-friendlydark" data-testid="stat-active-kids">{kids.length}</p>
+                <p className="text-2xl font-bold text-friendlydark" data-testid="stat-active-kids">{kidsOnly.length}</p>
                 <p className="text-sm text-gray-600">Active Kids</p>
               </div>
             </div>
@@ -244,7 +247,7 @@ export default function ParentDashboard({ onCreateJob, currentUser }: ParentDash
             </Button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {kids.map((kid, index) => {
+            {kidsOnly.map((kid, index) => {
               const kidJobs = jobs.filter(job => job.assignedTo === kid.id && (job.status === 'claimed' || job.status === 'completed'));
               const gradients = [
                 'from-coral/5 to-mint/5',
