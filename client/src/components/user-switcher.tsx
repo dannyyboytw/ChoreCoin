@@ -20,7 +20,7 @@ export default function UserSwitcher({ currentUser, currentView, users, onViewCh
               <div className="w-8 h-8 bg-gradient-to-br from-coral to-mint rounded-lg flex items-center justify-center">
                 <Home className="text-white w-4 h-4" />
               </div>
-              <h1 className="text-xl font-bold text-friendlydark">ChoreChamp</h1>
+              <h1 className="text-xl font-bold text-friendlydark">TaskNinja</h1>
             </div>
           </div>
           

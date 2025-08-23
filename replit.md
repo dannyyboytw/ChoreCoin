@@ -1,6 +1,6 @@
 # Overview
 
-ChoreChamp is a family chore management web application that gamifies household tasks for children while providing parents with oversight and control. The system allows parents to create and assign jobs/chores to their kids, who can claim, complete, and earn allowance for their work. The application features role-based dashboards, real-time job tracking, and a reward system designed to motivate children through achievement badges and level progression.
+TaskNinja is a family chore management web application that gamifies household tasks for children while providing parents with oversight and control. The system allows parents to create and assign jobs/chores to their kids, who can claim, complete, and earn allowance for their work. The application features role-based dashboards, real-time job tracking, and a reward system designed to motivate children through achievement badges and level progression.
 
 # User Preferences
 
