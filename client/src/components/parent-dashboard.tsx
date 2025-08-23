@@ -22,6 +22,7 @@ export default function ParentDashboard({ onCreateJob, currentUser }: ParentDash
   const [editingKid, setEditingKid] = useState<User | undefined>(undefined);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [deletingKid, setDeletingKid] = useState<User | null>(null);
+  const [activeFilter, setActiveFilter] = useState<'all' | 'pending' | 'available'>('all');
 
   const { data: kids = [], isLoading: kidsLoading } = useQuery<User[]>({
     queryKey: ['/api/users'],
@@ -128,6 +129,22 @@ export default function ParentDashboard({ onCreateJob, currentUser }: ParentDash
 
   // Filter users to only get kids
   const kidsOnly = kids.filter(user => user.role === 'kid');
+
+  // Filter jobs based on active filter
+  const getFilteredJobs = () => {
+    switch (activeFilter) {
+      case 'all':
+        return jobs.filter(job => job.status !== 'approved'); // All non-approved jobs
+      case 'pending':
+        return jobs.filter(job => job.status === 'completed'); // Only completed jobs waiting for approval
+      case 'available':
+        return jobs.filter(job => job.status === 'available'); // Only available jobs
+      default:
+        return jobs;
+    }
+  };
+
+  const filteredJobs = getFilteredJobs();
 
   // Calculate stats
   const activeJobs = jobs.filter(job => job.status === 'available' || job.status === 'claimed').length;
@@ -314,25 +331,48 @@ export default function ParentDashboard({ onCreateJob, currentUser }: ParentDash
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-xl font-bold text-friendlydark">Active Jobs</h3>
             <div className="flex space-x-2">
-              <Button variant="outline" size="sm" className="text-gray-600" data-testid="filter-all">
+              <Button 
+                variant={activeFilter === 'all' ? 'default' : 'outline'} 
+                size="sm" 
+                onClick={() => setActiveFilter('all')}
+                className={activeFilter === 'all' ? 'bg-coral text-white' : 'text-gray-600'} 
+                data-testid="filter-all"
+              >
                 All
               </Button>
-              <Button variant="default" size="sm" className="bg-coral text-white" data-testid="filter-pending">
+              <Button 
+                variant={activeFilter === 'pending' ? 'default' : 'outline'} 
+                size="sm" 
+                onClick={() => setActiveFilter('pending')}
+                className={activeFilter === 'pending' ? 'bg-coral text-white' : 'text-gray-600'} 
+                data-testid="filter-pending"
+              >
                 Pending Approval ({pendingApproval.length})
               </Button>
-              <Button variant="outline" size="sm" className="text-gray-600" data-testid="filter-available">
+              <Button 
+                variant={activeFilter === 'available' ? 'default' : 'outline'} 
+                size="sm" 
+                onClick={() => setActiveFilter('available')}
+                className={activeFilter === 'available' ? 'bg-coral text-white' : 'text-gray-600'} 
+                data-testid="filter-available"
+              >
                 Available
               </Button>
             </div>
           </div>
           
           <div className="space-y-4">
-            {jobs.length === 0 ? (
+            {filteredJobs.length === 0 ? (
               <div className="text-center py-8">
-                <p className="text-gray-500">No jobs created yet. Click "Create New Job" to get started!</p>
+                <p className="text-gray-500">
+                  {jobs.length === 0 
+                    ? "No jobs created yet. Click \"Create New Job\" to get started!" 
+                    : `No ${activeFilter === 'all' ? 'active' : activeFilter === 'pending' ? 'pending approval' : 'available'} jobs found.`
+                  }
+                </p>
               </div>
             ) : (
-              jobs.map((job) => (
+              filteredJobs.map((job) => (
                 <div key={job.id} className="border border-gray-200 rounded-xl p-4 hover:shadow-md transition-shadow" data-testid={`card-job-${job.id}`}>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-4">
